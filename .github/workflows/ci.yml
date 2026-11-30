@@ -1,0 +1,60 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+      - name: Compile
+        run: python -m compileall -q src tests scripts
+      - name: Unit tests (no PostgreSQL)
+        run: python -m pytest tests --ignore=tests/pg --ignore=tests/ai/test_multisource_pg.py
+      - name: Validate Compose file
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: igen_pgtest
+          POSTGRES_PASSWORD: IgenPgTestLocal2026Only
+          POSTGRES_DB: igen_pgtest
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U igen_pgtest -d igen_pgtest"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      APP_ENV: local
+      IGEN_PG_TEST_URL: postgresql+asyncpg://igen_pgtest:IgenPgTestLocal2026Only@127.0.0.1:5432/igen_pgtest
+      READER_SESSION_SECRET: ci-reader-session-secret-32-characters
+      EDITORIAL_SESSION_SECRET: ci-editor-session-secret-32-characters
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+      - name: Isolated PostgreSQL acceptance suite
+        run: python -m pytest tests/pg tests/ai/test_multisource_pg.py

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Editorial Studio — India Global News</title>
+    <link rel="stylesheet" href="/studio/assets/studio.css?v=20261121-studio-nav-auth-1" />
+  </head>
+  <body>
+    <section id="studio-access" class="studio-access" aria-labelledby="studio-access-title">
+      <div class="studio-login-card">
+        <a class="brand studio-login-brand" href="/studio"><span class="brand-mark">IG</span><span class="brand-copy"><strong>IGEN NEWS</strong><small>EDITORIAL STUDIO</small></span></a>
+        <p class="eyebrow">PRIVATE LOCAL WORKSPACE</p>
+        <h1 id="studio-access-title">Editor sign in</h1>
+        <p class="muted">Use the password set during the secure local editor bootstrap. Session keys and configured identity stay on the server.</p>
+        <form id="studio-login-form">
+          <label for="editor-password">Password</label><input id="editor-password" name="password" type="password" autocomplete="current-password" required maxlength="200" />
+          <button id="editor-login-submit" class="button-primary" type="submit">Sign in</button>
+          <p id="studio-login-message" class="form-message" role="status"></p>
+        </form>
+        <p id="studio-bootstrap-note" class="boundary-foot"></p>
+        <div id="editor-declaration" class="editor-declaration" hidden>
+          <strong>Adult editor declaration required</strong>
+          <label><input id="editor-adult-declaration" type="checkbox" /> I declare that I am 18 years of age or older.</label>
+          <small>This is a self-declaration and does not verify identity or age.</small>
+          <button id="declare-editor" class="button-secondary" type="button">Continue to records</button>
+          <span id="editor-declaration-message" class="muted" role="status"></span>
+        </div>
+      </div>
+    </section>
+    <div class="shell" id="studio-shell" hidden>
+      <aside class="rail">
+        <a class="brand" href="/studio" aria-label="India Global News Studio">
+          <span class="brand-mark">IG</span><span class="brand-copy"><strong>IGEN NEWS</strong><small>EDITORIAL STUDIO</small></span>
+        </a>
+        <nav aria-label="Studio sections">
+          <button class="nav-item" data-panel="overview"><span>01</span>Overview</button>
+          <button class="nav-item" data-panel="newsroom"><span>02</span>Sector rooms</button>
+          <button class="nav-item" data-panel="nr-generate"><span>03</span>Generate News Now</button>
+          <button class="nav-item" data-panel="published-news"><span>04</span>Published News</button>
+          <button class="nav-item" data-panel="nr-desk"><span>05</span>Newsroom desk (60 sectors)</button>
+          <button class="nav-item" data-panel="nr-drafts"><span>06</span>Draft review</button>
+          <button class="nav-item" data-panel="nr-agents"><span>07</span>Agent monitor</button>
+          <button class="nav-item" data-panel="nr-sources"><span>08</span>Source directory &amp; permissions</button>
+          <button class="nav-item" data-panel="nr-ops"><span>09</span>Operations &amp; audit</button>
+        </nav>
+        <div class="rail-note"><i></i><span>Local development<br /><b>Private editor session</b></span></div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="crumb"><span>NewsOps</span><b>/</b><strong>Editorial Studio</strong></div>
+          <div class="top-status"><span class="status-dot"></span><span id="connection-label">Connecting to local records</span><button id="editor-signout" class="button-secondary" type="button">Sign out</button></div>
+        </header>
+
+        <section class="intro">
+          <div>
+            <p class="eyebrow">NEWSROOM OPERATIONS <span>·</span> LOCAL</p>
+            <h1>Editorial Studio</h1>
+            <p class="subhead">A live view of retained sources, RSS observations and AI workflow records.</p>
+          </div>
+          <div class="badge neutral">Signed in as <span id="editor-identity-label"></span></div>
+        </section>
+
+        <div id="notice" class="notice" role="status" aria-live="polite">Loading local records…</div>
+
+        <section id="overview" class="panel" aria-labelledby="overview-title">
+          <div class="section-heading"><div><p class="eyebrow">SYSTEM SNAPSHOT</p><h2 id="overview-title">Operations at a glance</h2></div><span id="updated-at" class="muted">No records loaded</span></div>
+          <article class="card automatic-status">
+            <div><p class="eyebrow">AUTOMATIC NEWS</p><h3 id="automatic-news-status">OFF · no scheduler configured</h3><p id="automatic-news-note" class="boundary-foot">Collection is explicit and manual. No sources are polled automatically.</p></div>
+            <div class="nr-actions">
+              <button id="open-newsroom-desk" class="button-primary" type="button">Open Newsroom desk</button>
+              <button id="open-finance-room" class="button-secondary" type="button">Open Finance sector room</button>
+            </div>
+          </article>
+          <div id="metrics" class="metric-grid"></div>
+          <article class="card source-rights-card"><div class="card-heading"><div><p class="eyebrow">SOURCE RIGHTS</p><h3>Operational provider status</h3></div></div><div id="source-rights-list" class="source-rights-list"><div class="empty-state">Loading provider rights records.</div></div></article>
+          <div class="two-col">
+            <article class="card"><div class="card-heading"><div><p class="eyebrow">POLICY STATUS</p><h3>Editorial and publishing</h3></div><span class="badge neutral">Gate controlled</span></div><div id="policy-status" class="policy-list"></div></article>
+            <article class="card"><div class="card-heading"><div><p class="eyebrow">IMPLEMENTATION BOUNDARY</p><h3>Current local surface</h3></div><span class="badge amber">Development</span></div><p class="boundary-copy">Sector mapping changes require the authenticated local editor session, the editor declaration and CSRF protection. Article revisions and review history remain append-only.</p><p class="boundary-foot">No destination adapter is configured. Private previews remain noindex; public pages read only persisted publication receipts.</p></article>
+          </div>
+        </section>
+
+        <section id="newsroom" class="panel" aria-labelledby="newsroom-title">
+          <div class="section-heading"><div><p class="eyebrow">LEGACY READ-ONLY ARCHIVE</p><h2 id="newsroom-title">Legacy sector archive</h2></div><span id="newsroom-updated-at" class="muted">Loading persisted counts</span></div>
+          <div class="notice neutral" role="status">These are historical, keyword-routed sector rooms. They are retained for audit only; new generation must use the current Newsroom desk and its permitted sources, profiles and QA gates.</div>
+          <div id="newsroom-metrics" class="metric-grid"></div>
+          <div class="section-heading newsroom-room-heading"><div><p class="eyebrow">SPECIALIST ROOMS</p><h2>Choose a sector room</h2></div></div>
+          <div id="sector-room-cards" class="sector-room-grid"><div class="empty-state">Loading persisted sector room records.</div></div>
+          <section id="sector-room-detail" class="sector-room-detail" hidden aria-live="polite">
+            <div class="section-heading"><div><p class="eyebrow">EVIDENCE-RESOLVED SECTOR CONTEXT</p><h2 id="sector-room-title"></h2><p id="sector-room-profile" class="muted"></p></div><button id="sector-room-back" class="button-secondary" type="button">All rooms</button></div>
+            <div id="sector-room-metrics" class="metric-grid"></div>
+            <article class="card room-queue-card"><div class="card-heading"><div><p class="eyebrow">STORED RSS OBSERVATIONS</p><h3>Room story queue</h3></div></div><p class="boundary-foot">A room is assigned only from stored headline and summary evidence. Source-sector routing hints do not classify stories. This archive is read-only; new generation must use the current Newsroom desk.</p><div class="table-wrap"><table><thead><tr><th>Observation</th><th>Publisher</th><th>Date</th><th>Processing</th><th>Legacy status</th></tr></thead><tbody id="sector-room-queue"></tbody></table></div></article>
+            <div class="two-col newsroom-room-columns">
+              <article class="card"><div class="card-heading"><div><p class="eyebrow">PERSISTED RUNS</p><h3>AI activity and execution history</h3></div></div><div id="sector-room-activity" class="activity-list"></div></article>
+              <article class="card"><div class="card-heading"><div><p class="eyebrow">PERSISTED SOURCE HEALTH</p><h3>Contributing sources</h3></div></div><div id="sector-room-source-health" class="policy-list"></div></article>
+            </div>
+            <article class="card room-record-card"><div class="card-heading"><div><p class="eyebrow">UNAPPROVED DRAFTS</p><h3>Drafts, revisions, evidence and findings</h3></div></div><div id="sector-room-drafts" class="history-list"></div><div id="sector-room-evidence" class="evidence-list"></div></article>
+            <article class="card room-record-card"><div class="card-heading"><div><p class="eyebrow">PUBLISHED HISTORY</p><h3>Persisted reader publications</h3></div></div><div id="sector-room-publications" class="history-list"></div></article>
+          </section>
+        </section>
+
+        <section id="published-news" class="panel" aria-labelledby="published-news-title">
+          <div class="section-heading"><div><p class="eyebrow">READER PLATFORM</p><h2 id="published-news-title">Published News</h2></div><span id="published-news-count" class="muted">Loading persisted publications</span></div>
+          <div id="published-news-list" class="history-list"><div class="empty-state">Loading published articles.</div></div>
+        </section>
+
+        <section id="sources" class="panel" aria-labelledby="sources-title">
+          <div class="section-heading"><div><p class="eyebrow">REGISTRY</p><h2 id="sources-title">RSS sources</h2></div><span id="source-count" class="muted">—</span></div>
+          <p class="boundary-foot">Sector mappings are reviewed routing hints only. They do not classify every observation or change a source’s enabled state or permissions.</p>
+          <div class="table-wrap"><table><thead><tr><th>Publisher</th><th>State</th><th>Rights</th><th>Health</th><th>Errors</th><th>Last success</th><th>Sector routing hints</th><th>Manual poll</th></tr></thead><tbody id="sources-body"><tr><td colspan="8" class="empty-cell">Connect to load source records.</td></tr></tbody></table></div>
+          <details id="source-directory-details" class="source-directory-details">
+            <summary>Canonical directory onboarding results</summary>
+            <p id="source-directory-summary" class="boundary-foot">Loading validated sector assignments and current registration/policy status.</p>
+            <div class="table-wrap"><table><thead><tr><th>Workbook sector</th><th>Selected publisher and feed URL</th><th>Workbook status</th><th>Registration</th><th>Collection status</th><th>Current blocker or result</th></tr></thead><tbody id="source-directory-body"><tr><td colspan="6" class="empty-cell">Connect to load directory results.</td></tr></tbody></table></div>
+          </details>
+        </section>
+
+        <section id="queue" class="panel" aria-labelledby="queue-title">
+          <div class="section-heading"><div><p class="eyebrow">PERSISTED OBSERVATIONS</p><h2 id="queue-title">News queue</h2></div><span id="queue-count" class="muted">—</span></div>
+          <div class="table-wrap"><table><thead><tr><th>Original RSS headline / evidence</th><th>Publisher</th><th>Item sector / source hints</th><th>Published</th><th>Duplicate</th><th>Processing</th><th>Source rights</th><th>AI / holds</th><th>Draft action</th></tr></thead><tbody id="queue-body"><tr><td colspan="9" class="empty-cell">Sign in to load retained observations.</td></tr></tbody></table></div>
+        </section>
+
+        <section id="activity" class="panel" aria-labelledby="activity-title">
+          <div class="section-heading"><div><p class="eyebrow">EXECUTION HISTORY</p><h2 id="activity-title">AI activity</h2></div><span id="activity-count" class="muted">—</span></div>
+          <div id="activity-list" class="activity-list"><div class="empty-state">Connect to load persisted workflow runs.</div></div>
+        </section>
+
+        <section id="article-studio" class="panel" aria-labelledby="article-studio-title">
+          <div class="section-heading"><div><p class="eyebrow">PRIVATE DRAFT INSPECTION</p><h2 id="article-studio-title">Article Studio</h2></div><span id="article-state" class="pill amber">No article selected</span></div>
+          <div id="article-detail-empty" class="empty-state">Choose “Inspect article” from a persisted AI run to view its structured draft, RSS evidence, claims, workflow stages and QA findings.</div>
+          <div id="article-detail" hidden>
+            <div class="article-detail-head">
+              <div><h3 id="article-headline"></h3><div id="article-subhead" class="activity-meta"></div><a id="editor-source-link" class="editor-source-link" target="_blank" rel="noopener noreferrer">Open original source</a></div>
+              <div id="article-badges" class="activity-stats"></div>
+            </div>
+            <div class="detail-grid legacy-article-details">
+              <article class="card detail-card"><div class="card-heading"><div><p class="eyebrow">SOURCE LINEAGE</p><h3>Stored RSS evidence</h3></div></div><div id="article-source" class="detail-list"></div><div id="article-evidence" class="evidence-list"></div></article>
+              <article class="card detail-card"><div class="card-heading"><div><p class="eyebrow">PROVISIONAL CLASSIFICATION</p><h3>Sector recommendation</h3></div></div><div id="article-sector" class="detail-list"></div><div class="card-heading detail-subheading"><div><p class="eyebrow">SEARCH METADATA</p><h3>Draft metadata</h3></div></div><div id="article-seo" class="detail-list"></div></article>
+            </div>
+            <article id="article-summary-card" class="card article-body-card legacy-article-details" hidden><div class="card-heading"><div><p class="eyebrow">GENERATED SUMMARY</p><h3>Summary</h3></div></div><p id="article-summary"></p></article>
+            <article class="card article-body-card legacy-article-details"><div class="card-heading"><div><p class="eyebrow">UNAPPROVED DRAFT</p><h3>Article</h3></div></div><pre id="article-markdown" class="article-markdown"></pre></article>
+            <article class="card editor-card simple-draft-editor"><div class="card-heading"><div><p class="eyebrow">DRAFT EDITOR</p><h3>Edit headline and article body</h3></div><span id="revision-label" class="badge neutral">Current revision</span></div><label for="edit-title">Headline</label><input id="edit-title" maxlength="300" /><label for="edit-markdown">Article body (Markdown)</label><textarea id="edit-markdown" maxlength="50000" rows="12"></textarea><label for="change-note">Revision note</label><input id="change-note" maxlength="500" placeholder="Describe the editorial change" /><button id="save-revision" class="button-secondary" type="button">Save draft</button><button id="preview-article" class="button-secondary" type="button">Preview</button><button id="publish-reader" class="button-primary" type="button">Publish to Reader Platform</button><div id="revision-history" class="history-list"></div></article>
+            <article class="card editor-card legacy-editor-actions"><div class="card-heading"><div><p class="eyebrow">HUMAN REVIEW</p><h3>Decision and audit history</h3></div></div><label for="review-rationale">Decision rationale</label><textarea id="review-rationale" rows="3" maxlength="2000" placeholder="Required for each review decision"></textarea><div class="review-buttons"><button class="button-secondary review-action" data-decision="approve" type="button">Approve (all gates required)</button><button class="button-secondary review-action" data-decision="hold" type="button">Hold</button><button class="button-secondary review-action" data-decision="reject" type="button">Reject</button><button class="button-secondary review-action" data-decision="return_for_revision" type="button">Return for revision</button></div><div id="review-history" class="history-list"></div></article>
+            <article class="card editor-card legacy-editor-actions"><div class="card-heading"><div><p class="eyebrow">LOCAL HANDOFF</p><h3>Publishing preparation</h3></div><button id="prepare-publish" class="button-secondary" type="button">Record handoff attempt</button></div><p class="boundary-foot">Normal production QA and publisher gates remain unchanged. The separate local demo destination is not WordPress or external publication.</p><button id="publish-local-demo" class="button-primary" type="button" hidden>Publish local demo article</button><p id="local-demo-publish-note" class="boundary-foot" hidden></p><div id="publishing-history" class="history-list"></div><div id="publication-records" class="history-list"></div><form id="correction-form" hidden><label for="correction-kind">Correction action</label><select id="correction-kind"><option value="correction">Correction notice</option><option value="retraction">Retraction notice</option></select><label for="correction-disclosure">Public disclosure</label><textarea id="correction-disclosure" rows="3" maxlength="2000" minlength="10"></textarea><button class="button-secondary" type="submit">Record correction or retraction</button></form></article>
+            <div class="detail-grid">
+              <article class="card detail-card"><div class="card-heading"><div><p class="eyebrow">TRACEABLE CLAIMS</p><h3>Claims and evidence links</h3></div></div><div id="article-claims" class="detail-list"></div></article>
+              <article class="card detail-card"><div class="card-heading"><div><p class="eyebrow">DETERMINISTIC REVIEW</p><h3>QA findings</h3></div></div><div id="article-findings" class="detail-list"></div></article>
+            </div>
+            <article class="card detail-card workflow-card"><div class="card-heading"><div><p class="eyebrow">CREWAI FLOW</p><h3>Persisted workflow stages</h3></div><span id="article-runtime" class="badge neutral"></span></div><div id="article-stages" class="stage-grid"></div></article>
+            <p class="boundary-foot article-hold">Private local draft only. AI approval is false, publication readiness is HOLD, and public visibility is false.</p>
+          </div>
+        </section>
+
+        <section id="source-onboarding" class="panel" aria-labelledby="source-onboarding-title">
+          <div class="section-heading"><div><p class="eyebrow">DISCOVERY INTAKE</p><h2 id="source-onboarding-title">Source onboarding</h2></div></div>
+          <p class="boundary-foot">Submissions remain discovery or pending technical validation. Rights, extraction and retention stay pending/unknown; no candidate is activated or polled.</p>
+          <form id="candidate-form" class="candidate-form"><input name="publisher" required placeholder="Publisher" /><input name="domain" required placeholder="Publisher domain (example.org)" /><input name="discovery_url" required placeholder="Discovery page URL (HTTPS)" /><input name="feed_url" placeholder="Exact feed URL if already confirmed" /><input name="category" required placeholder="Source category" /><input name="sector_slugs" placeholder="Provisional sector slugs, comma separated" /><input name="country" placeholder="Country" /><input name="language" placeholder="Language" /><input name="attribution" placeholder="Attribution wording if known" /><button class="button-secondary" type="submit">Add discovery candidate</button><span id="candidate-message" class="muted"></span></form>
+          <div class="table-wrap"><table><thead><tr><th>Publisher</th><th>Domain</th><th>Feed endpoint</th><th>Technical state</th><th>Rights</th><th>Sectors</th></tr></thead><tbody id="candidate-body"><tr><td colspan="6" class="empty-cell">Connect to view candidate records.</td></tr></tbody></table></div>
+        </section>
+
+        <footer><span>India Global News · Local development surface</span><span>Source attribution and evidence remain linked to RSS observations.</span></footer>
+        <section id="nr-desk" class="panel active-panel" aria-label="Newsroom desk"><div class="empty-state">Loading the current Newsroom desk…</div></section>
+        <section id="nr-generate" class="panel" aria-label="Generate News Now"><div class="empty-state">Loading current sector profiles...</div></section>
+        <section id="nr-drafts" class="panel" aria-label="Draft review"><div class="empty-state">Open this section from the navigation to load live data.</div></section>
+        <section id="nr-agents" class="panel" aria-label="Agent monitor"><div class="empty-state">Open this section from the navigation to load live data.</div></section>
+        <section id="nr-sources" class="panel" aria-label="Source directory and permissions"><div class="empty-state">Open this section from the navigation to load live data.</div></section>
+        <section id="nr-ops" class="panel" aria-label="Operations and audit"><div class="empty-state">Open this section from the navigation to load live data.</div></section>
+      </main>
+    </div>
+    <script src="/studio/assets/studio.js?v=20261121-studio-nav-auth-1" defer></script>
+    <script src="/studio/assets/newsroom.js?v=20261121-studio-nav-auth-1" defer></script>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+.venv
+.pytest_cache
+.tmp
+__pycache__
+*.py[cod]
+*.dump
+*.log
+memory
+tests

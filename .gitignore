@@ -1,0 +1,33 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local runtime artifacts
+.tmp/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+*.log
+*.dump
+memory/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+=
+
+# Build and packaging
+build/
+dist/
+*.egg-info/
+node_modules/
+
+# Coverage
+.coverage
+htmlcov/
