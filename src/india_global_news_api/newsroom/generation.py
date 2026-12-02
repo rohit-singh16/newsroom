@@ -369,6 +369,13 @@ def _revision_feedback(report: QAReport, editor: AgentResult) -> str:
         for check in failures:
             metric = f" Metrics: {check.metric}." if check.metric else ""
             lines.append(f"- {check.name}: {check.detail or 'Correct this failed check.'}{metric}")
+        structure = next((check for check in failures if check.name == "article_structure"), None)
+        if structure is not None:
+            lines.append(
+                f"Length requirement: the BODY has {structure.metric.get('words', 'too few')} words. "
+                "Rewrite it as exactly 3 short paragraphs with at least 90 words, adding only details that the "
+                "numbered evidence supports. Do not move body sentences into the SUMMARY to satisfy the count."
+            )
     unsupported = [claim for claim in report.claims if claim.status in {"unsupported", "contradicted"}]
     if unsupported:
         lines.append("Unsupported or contradicted sentences to remove or rewrite using evidence that directly supports them:")

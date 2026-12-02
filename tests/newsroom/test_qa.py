@@ -93,6 +93,69 @@ def test_copied_wording_over_seven_words_fails():
     assert next(c for c in report.checks if c.name == "copied_wording").status == "fail"
 
 
+BANK_EVIDENCE = [
+    EvidenceItem(1, "a", "Hindu BusinessLine - Money & Banking", "hbl", "https://example.invalid/1",
+                 "Karnataka Bank appoints Udaya Kumar Hebbar as MD and CEO",
+                 "Hebbar brings over four decades of banking experience, having held senior roles at Corporation Bank, "
+                 "ICICI Bank, Barclays India and CreditAccess Grameen", ""),
+    EvidenceItem(2, "b", "ET BFSI - Latest Stories", "et", "https://example.invalid/2",
+                 "Karnataka Bank appoints Udaya Kumar Hebbar as MD & CEO",
+                 "The Board has appointed the former CreditAccess Grameen chief as Additional Director for three years, "
+                 "following RBI approval dated November 16.", ""),
+]
+BANK_BODY = (
+    "Karnataka Bank announced that Udaya Kumar Hebbar will take over as Managing Director and Chief Executive Officer, "
+    "highlighting his more than four decades of experience at institutions including Corporation Bank, ICICI Bank, "
+    "Barclays India and CreditAccess Grameen [1]. The bank's board also named Hebbar as an Additional Director for a "
+    "three-year term, a move that received approval from the Reserve Bank of India on November 16 [2].\n\n"
+    "The appointment follows the board's decision to appoint him as an Additional Director for three years and the "
+    "regulator's approval of the leadership change, the bank said [2]."
+)
+
+
+def test_role_titles_and_regulator_expansions_are_not_unsupported_names():
+    report = run_qa(ArticleInput("Karnataka Bank names Udaya Kumar Hebbar as MD and CEO",
+                                 "Karnataka Bank appointed Udaya Kumar Hebbar as its Managing Director and CEO.",
+                                 BANK_BODY, "PASS"),
+                    BANK_EVIDENCE, get_profile("finance-banking"), independent_count=2,
+                    required_publishers=1, coverage_mode="local_demo")
+    check = next(c for c in report.checks if c.name == "entity_consistency")
+    assert check.status == "pass", check.metric
+
+
+def test_proper_noun_lists_are_not_treated_as_copied_prose():
+    report = run_qa(ArticleInput("Karnataka Bank names Udaya Kumar Hebbar as MD and CEO",
+                                 "Karnataka Bank appointed Udaya Kumar Hebbar as its Managing Director and CEO.",
+                                 BANK_BODY, "PASS"),
+                    BANK_EVIDENCE, get_profile("finance-banking"), independent_count=2,
+                    required_publishers=1, coverage_mode="local_demo")
+    check = next(c for c in report.checks if c.name == "copied_wording")
+    assert check.status == "pass", check.metric
+
+
+def test_attribution_to_known_publishers_is_verified_from_provenance():
+    body = BANK_BODY + "\n\nThis leadership change was reported by both Hindu BusinessLine and ET BFSI."
+    report = run_qa(ArticleInput("Karnataka Bank names Udaya Kumar Hebbar as MD and CEO",
+                                 "Karnataka Bank appointed Udaya Kumar Hebbar as its Managing Director and CEO.",
+                                 body, "PASS"),
+                    BANK_EVIDENCE, get_profile("finance-banking"), independent_count=2,
+                    required_publishers=1, coverage_mode="local_demo")
+    attribution = next(c for c in report.claims if c.text.startswith("This leadership change"))
+    assert attribution.status == "verified"
+    assert attribution.detail["attribution_only"] is True
+
+
+def test_attribution_to_an_unknown_publisher_remains_unsupported():
+    body = BANK_BODY + "\n\nThis leadership change was reported by Reuters."
+    report = run_qa(ArticleInput("Karnataka Bank names Udaya Kumar Hebbar as MD and CEO",
+                                 "Karnataka Bank appointed Udaya Kumar Hebbar as its Managing Director and CEO.",
+                                 body, "PASS"),
+                    BANK_EVIDENCE, get_profile("finance-banking"), independent_count=2,
+                    required_publishers=1, coverage_mode="local_demo")
+    attribution = next(c for c in report.claims if c.text.startswith("This leadership change"))
+    assert attribution.status == "unsupported"
+
+
 def test_html_is_unsafe_and_sector_rules_flag_investment_advice():
     html = ArticleInput(GOOD.headline, GOOD.summary, GOOD_BODY + "\n\n<script>alert(1)</script>", "PASS")
     assert _run(html).outcome == "REJECT"

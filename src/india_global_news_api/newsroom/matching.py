@@ -33,10 +33,13 @@ def tokens(text: str) -> set[str]:
 def entities(text: str) -> set[str]:
     found = set()
     for match in _ENTITY.findall(text):
-        cleaned = " ".join(match.split()).strip(" .").lower()
-        if len(cleaned) > 2 and cleaned not in _STOP:
-            found.add(cleaned)
-            found.update(part for part in cleaned.split() if len(part) > 3 and part not in _STOP)
+        # Do not merge a sentence-final name with the first capitalised word of
+        # the next sentence ("... Grameen. The board ...").
+        for segment in re.split(r"\.\s+", match):
+            cleaned = " ".join(segment.split()).strip(" .").lower()
+            if len(cleaned) > 2 and cleaned not in _STOP:
+                found.add(cleaned)
+                found.update(part for part in cleaned.split() if len(part) > 3 and part not in _STOP)
     return found
 
 

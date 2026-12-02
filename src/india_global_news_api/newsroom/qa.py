@@ -48,6 +48,84 @@ _COUNT_WORDS = {
     "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
 }
 _ATTRIBUTION = ("said", "according to", "reported", "announced", "stated", "told", "noted", "per ", "claimed")
+_ATTRIBUTION_ONLY = re.compile(r"\b(?:reported|published|written|covered)\s+by\b", re.IGNORECASE)
+_ENTITY_ALIASES = {
+    "reserve bank of india": "rbi",
+    "securities and exchange board of india": "sebi",
+    "insurance regulatory and development authority of india": "irdai",
+}
+# Corporate/role vocabulary. A phrase made only of these words is a description,
+# not a name, and should not fail the entity check (e.g. "Managing Director and
+# Chief Executive Officer" when the evidence uses "MD and CEO").
+_GENERIC_ENTITY_WORDS = frozenset(
+    "a an and additional board ceo cfo chair chairman chairperson chief cmd coo cto company corporation "
+    "deputy director ed executive finance financial founder general group head independent limited ltd "
+    "manager managing md ministry non of officer president private pvt reserve senior services the vice".split()
+)
+# Connectors and function words do not make a proper-noun run original prose.
+_COPY_CONNECTORS = frozenset(
+    "a an the of to in on for and or but with at by from as is are was were be been it its this that "
+    "these those has have had will would can could may might".split()
+)
+
+
+def _canonical_entity(value: str) -> str:
+    cleaned = " ".join(value.strip(" .,;:").split()).lower()
+    return _ENTITY_ALIASES.get(cleaned, cleaned)
+
+
+def _unknown_entities(combined: str, ev_text: str, ev_entities: set[str], known_entities: set[str]) -> set[str]:
+    ev_parts = {part for entity in ev_entities for part in entity.split()}
+    evidence_tokens = tokens(ev_text)
+    unknown: set[str] = set()
+    for raw in entities(combined):
+        entity = _canonical_entity(raw)
+        if not entity:
+            continue
+        parts = entity.split()
+        if all(part in _GENERIC_ENTITY_WORDS for part in parts):
+            continue
+        if len(parts) > 1 and all(
+            part in _GENERIC_ENTITY_WORDS or part in _COPY_CONNECTORS or part in ev_parts
+            or part in evidence_tokens or part in known_entities
+            for part in parts
+        ):
+            continue
+        if entity in _GENERIC_ENTITY_WORDS or entity in ev_entities or entity in known_entities:
+            continue
+        if entity in evidence_tokens:
+            continue
+        if " " not in entity and (entity in ev_parts or any(entity in known for known in ev_entities)):
+            continue
+        unknown.add(entity)
+    return unknown
+
+
+def longest_copied_prose_run(article: str, evidence: str) -> int:
+    """Return the longest copied run that includes at least one original prose word.
+
+    A run made only of proper nouns, numbers and connectors is a factual list
+    (bank names, people, places) and cannot be paraphrased away. Genuine copied
+    sentences always contain ordinary lowercase prose and remain detectable.
+    """
+    a = [(m.group(0), m.group(0)[:1].isupper()) for m in re.finditer(r"[\w’'-]+", article)]
+    b = [(m.group(0), m.group(0)[:1].isupper()) for m in re.finditer(r"[\w’'-]+", evidence)]
+    best = 0
+    previous = [0] * (len(b) + 1)
+    for i, (a_word, _a_cap) in enumerate(a):
+        current = [0] * (len(b) + 1)
+        for j, (b_word, _b_cap) in enumerate(b, start=1):
+            if a_word.lower() != b_word.lower():
+                continue
+            current[j] = previous[j - 1] + 1
+            if current[j] <= best:
+                continue
+            run = a[i - current[j] + 1:i + 1]
+            if any(not capital and not word.isdigit() and word.lower() not in _COPY_CONNECTORS
+                   for word, capital in run):
+                best = current[j]
+        previous = current
+    return best
 
 
 @dataclass
@@ -187,6 +265,7 @@ def verify_claims(body: str, evidence: list[EvidenceItem]) -> list[ClaimResult]:
         ordinal += 1
         s_tokens, s_numbers = tokens(clean), _article_numbers(clean, evidence)
         s_entities = {e for e in entities(clean) if e not in {"the", "according"}}
+        attribution_only = False
         support: list[int] = []
         contradicted: list[str] = []
         for e in evidence:
@@ -205,6 +284,16 @@ def verify_claims(body: str, evidence: list[EvidenceItem]) -> list[ClaimResult]:
             status = "verified"
         else:
             status = "unsupported"
+        if status == "unsupported" and _ATTRIBUTION_ONLY.search(clean):
+            named = [label for label in publisher_labels if _norm(label.split(" - ")[0]) in _norm(clean)]
+            evidence_entities = {item for values in ev_entities.values() for item in values}
+            publisher_tokens = {part for label in publisher_labels for part in _norm(label).split()}
+            if named and not _unknown_entities(
+                clean, " ".join(e.text for e in evidence), evidence_entities, publisher_tokens
+            ):
+                support = sorted({e.index for e in evidence if e.publisher in named})
+                status = "verified"
+                attribution_only = True
         generalized_publishers = bool(_PUBLISHER_GENERALIZATION.search(clean))
         supporting_publishers = {e.publisher for e in evidence if e.index in support and e.publisher}
         if generalized_publishers and (len(publisher_labels) < 2 or not publisher_labels <= supporting_publishers):
@@ -215,6 +304,7 @@ def verify_claims(body: str, evidence: list[EvidenceItem]) -> list[ClaimResult]:
                         {"contradictions": contradicted[:3], "numbers": sorted(s_numbers),
                          "bad_citations": [c for c in cited if c not in ev_tokens],
                          "publisher_generalization": generalized_publishers,
+                         "attribution_only": attribution_only,
                          "supporting_publishers": sorted(supporting_publishers)})
         )
     return results
@@ -323,12 +413,7 @@ def run_qa(
     bad_dates = sorted({d for d in (m.group(0) for m in _DATE.finditer(combined)) if _norm(d) not in ev_norm})
     add("date_consistency", "fail" if bad_years or bad_dates else "pass", blocking=True,
         metric={"unsupported_years": bad_years, "unsupported_dates": bad_dates})
-    unknown_entities = sorted(
-        e for e in entities(combined)
-        if e not in ev_entities and e not in known_entities and e not in tokens(ev_text) and " " not in e
-        and len(e) > 3 and e not in {"according", "however", "while", "the"}
-        and not any(e in ev_e for ev_e in ev_entities)
-    )
+    unknown_entities = sorted(_unknown_entities(combined, ev_text, ev_entities, known_entities))
     add("entity_consistency", "fail" if len(unknown_entities) > 3 else ("warn" if unknown_entities else "pass"),
         blocking=True, metric={"unsupported_entities": unknown_entities[:10]},
         detail=f"Names not found in evidence: {unknown_entities[:6]}" if unknown_entities else "")
@@ -351,10 +436,8 @@ def run_qa(
     bad_cites = sorted({b for c in claims for b in c.detail["bad_citations"]})
     add("citation_integrity", "fail" if bad_cites else "pass", blocking=True, metric={"invalid_citations": bad_cites})
 
-    # originality
-    ev_word_lists = [_WORDS.findall(e.text.lower()) for e in evidence]
-    art_words = _WORDS.findall(body_text.lower())
-    longest = max((longest_common_run(art_words, w) for w in ev_word_lists), default=0)
+    # originality: copied prose matters, not unavoidable lists of proper nouns
+    longest = max((longest_copied_prose_run(body_text, e.text) for e in evidence), default=0)
     add("copied_wording", "fail" if longest > MAX_COPIED_WORDS else "pass", blocking=True,
         metric={"longest_copied_run_words": longest, "limit": MAX_COPIED_WORDS})
     dup = None
